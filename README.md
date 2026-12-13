@@ -17,7 +17,9 @@ Unity 2021.3.17f1c1 上的多人非对称对抗游戏复刻工程。
 | `docs/auth-and-data.md` | 账号方案 + Unity 接入时序 / 错误码对照 / 已知限制 | 已验证（13 + 6 项测试） |
 | `docs/repo-setup.md` | 源码仓库：提交/忽略清单、推送命令、LFS 时机、场景冲突处理 | **已推送** SL-AD/Protocol_Zero @ 1f05b63 |
 | `server/` | 账号服务（FastAPI 单文件，**本地 `.store` 存储**）+ 两套测试 | 13 + 6 项通过 |
-| `docs/M1-施工说明.md` | **10 分钟接入**：建工程 → 起服务 → 拷 Assets → 一键安装 → 12 条验收 | 可执行 |
+| `docs/M1-施工说明.md` | **10 分钟接入**：建工程 → 起服务 → 拷 Assets → 一键安装 → 21 条验收 | 可执行 |
+| `docs/implementation-M2.md` | M2 实现报告：HUD/武器装备/插件框架、口径冲突(假设H3)、验证证据 | 已交付 |
+| `tests/combat-math/` | 战斗数值回归测试（直接链接源文件，18 项） | ALL PASS |
 | `docs/poc-run.log` | 插件宿主冒烟测试原始日志 | 通过 |
 | `docs/unity-contract.log` | Unity 端请求结构的契约测试日志 | 6/6 通过 |
 | `Assets/_Project/` | M1 工程资产：Pz.Game 运行时（含 Auth 5 文件）+ Pz.Editor 安装器 | 待 Unity 编译验证 |
@@ -48,7 +50,9 @@ cd server && python3 app.py add 你的邮箱@example.com && python3 app.py serve
 # 5. 按 Play：登录 → 进世界
 ```
 
-验收：登录 5 条 + 玩法 7 条，见 `docs/M1-施工说明.md`。
+验收：登录 5 + 玩法 7 + 战斗 6 + 插件 3 条，见 `docs/M1-施工说明.md`。
+
+数值自检：`cd tests/combat-math && dotnet run`（18 项全过）。
 
 **不想登录时**：GameRoot 上取消 `GameBootstrap.requireLogin`，或直接点界面里的「离线进入」。
 
@@ -69,6 +73,7 @@ git push -u origin main
 |---|---|
 | M0 设计冻结 | ✅ 2026-12-13，28 条，26 条已确认 |
 | M1 单机可玩 | 🚧 代码写完，**未在 Unity 里编译验证**（沙箱无 Unity） |
+| M2 HUD/武器装备/插件框架 | 🚧 代码写完 + 三层离线验证通过，**未在 Unity 内编译** |
 | M1.5 账号服务 | ✅ 13 项端到端测试全过（mock 存储） |
 | M1.6 Unity 接入 | ✅ 5 个脚本 + 契约测试 6/6；**未做 Unity 侧编译** |
 | M2 8 人联机 | 未开始 |

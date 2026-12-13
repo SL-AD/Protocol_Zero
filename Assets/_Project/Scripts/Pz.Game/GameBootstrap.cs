@@ -1,5 +1,6 @@
 // 程序化场景引导：不手写场景 YAML，运行时代码生成全部对象
 // @trace MECH-010
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pz.Game
@@ -67,9 +68,12 @@ namespace Pz.Game
             SpawnDoors();
             SpawnCards();
             SpawnPlayer();
+            SpawnPickups();
+            SpawnTargets();
             BuildLighting();
+            SetupPlugins();
 
-            Debug.Log("[PZ] 骨架生成完成：WASD 移动 / Shift 冲刺 / 空格跳 / E 交互");
+            Debug.Log("[PZ] 骨架生成完成：WASD 移动 / 左键射击 / R 换弹 / Shift 冲刺 / 空格跳 / E 交互");
         }
 
         private Material MakeMat(Color c)
@@ -179,6 +183,11 @@ namespace Pz.Game
             cc.radius = 0.35f;
             cc.center = new Vector3(0f, 0.9f, 0f);
 
+            var health = player.AddComponent<HealthComponent>();
+            health.teamId = 1;
+            _playerHealths[1] = health; // 玩家固定 id=1，插件宿主按此解析
+            var holder = player.AddComponent<EquipmentHolder>();
+            holder.baseMoveSpeed = 5f;
             player.AddComponent<PlayerMotor>();
             player.AddComponent<PlayerInteractor>();
 
@@ -191,8 +200,105 @@ namespace Pz.Game
             cam.nearClipPlane = 0.03f;
             camGo.AddComponent<AudioListener>();
 
+            // 起手配一把手枪：验证射击 → 命中 → 扣血 → HUD 弹药变化全链路
+            var wpn = camGo.AddComponent<WeaponController>();
+            EquipmentDef pistol;
+            if (EquipmentDef.TryGet("pistol", out pistol)) wpn.SetWeapon(pistol);
+
             var hud = player.AddComponent<PlayerHud>();
             hud.interactor = player.GetComponent<PlayerInteractor>();
+            hud.health = health;
+            hud.weapon = wpn;
+            hud.equipment = holder;
+        }
+
+        private void SpawnPickups()
+        {
+            CreatePickup("medkit", new Vector3(-3.5f, 0.6f, 8f));
+            CreatePickup("armor_light", new Vector3(3.5f, 0.6f, 14f));
+            CreatePickup("rifle", new Vector3(-3.5f, 0.6f, 28f));
+            CreatePickup("stim", new Vector3(3.5f, 0.6f, 34f));
+        }
+
+        private void CreatePickup(string defId, Vector3 pos)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Pickup_" + defId;
+            go.transform.SetParent(transform);
+            go.transform.position = pos;
+            go.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
+            var mat = new Material(Shader.Find("Standard"));
+            mat.color = defId == "armor_light" ? new Color(0.30f, 0.56f, 0.70f)
+                      : defId == "medkit" ? new Color(0.82f, 0.30f, 0.30f)
+                      : new Color(0.72f, 0.62f, 0.30f);
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            var pk = go.AddComponent<PickupItem>();
+            pk.defId = defId;
+        }
+
+        private int _nextTargetId = 2;
+
+        private void SpawnTargets()
+        {
+            // 两堵靶墙，验证不同 hitbox 倍率（头部/躯干/四肢）
+            CreateTarget("Target_A", new Vector3(0f, 1f, 26f));
+            CreateTarget("Target_B", new Vector3(-2f, 1f, 40f));
+        }
+
+        private void CreateTarget(string name, Vector3 pos)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = name;
+            go.transform.SetParent(transform);
+            go.transform.position = pos;
+            var hp = go.AddComponent<HealthComponent>();
+            hp.maxHealth = 100f;
+            hp.teamId = 2;
+            hp.isAnomaly = false;
+            _playerHealths[_nextTargetId++] = hp; // 靶子从 2 起编号
+            var mat = new Material(Shader.Find("Standard"));
+            mat.color = new Color(0.62f, 0.36f, 0.30f);
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private Pz.Game.Plugins.PluginRuntime _plugins;
+
+        private void SetupPlugins()
+        {
+            var go = new GameObject("[PluginRuntime]");
+            go.transform.SetParent(transform);
+            var rt = go.AddComponent<Pz.Game.Plugins.PluginRuntime>();
+            rt.Configure(
+                () => rt.BuildSnapshots(),
+                id => { HealthComponent hp; return _playerHealths.TryGetValue(id, out hp) ? hp : null; },
+                msg => Debug.Log("[PZ 广播] " + msg));
+            _plugins = rt;
+
+            // 把场景里的生命组件注册进插件宿主（玩家 id=1，靶子顺延）
+            foreach (var kv in _playerHealths) rt.RegisterPlayer(kv.Key, kv.Value);
+            BridgeGameEvents();
+
+            rt.LoadAll();
+            Debug.Log("[PZ] 插件宿主就绪：加载 " + rt.ActiveCount + " 个，订阅 " + rt.SubscriptionCount + " 条");
+            foreach (var d in rt.Diagnostics) Debug.Log("[PZ 插件] " + d);
+        }
+
+        private readonly Dictionary<int, HealthComponent> _playerHealths = new Dictionary<int, HealthComponent>();
+
+        private void BridgeGameEvents()
+        {
+            if (_plugins == null || _plugins.Events == null) return;
+            var bus = _plugins.Events;
+            foreach (var kv in _playerHealths)
+            {
+                var id = kv.Key;
+                var hp = kv.Value;
+                hp.Damaged += (who, amount, cause) =>
+                    bus.Emit(Pz.Api.GameEvents.PlayerDamaged,
+                        new Pz.Api.DamageEvent(id, id, amount, cause));
+                hp.Died += (who, cause) =>
+                    bus.Emit(Pz.Api.GameEvents.PlayerDied, id);
+            }
         }
 
         private void BuildLighting()

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 直接链接运行时源文件：测试与游戏共用一份公式，杜绝副本漂移 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../Assets/_Project/Scripts/Pz.Game/Combat/CombatMath.cs" Link="CombatMath.cs" />
+  </ItemGroup>
+</Project>

@@ -1,9 +1,9 @@
 {
-  "version": 5,
+  "version": 6,
   "status": "frozen",
   "frozenAt": "2026-12-13",
   "project": "ProtocolZero",
-  "note": "v5 变更（2026-12-13）：账号改为白名单制——无注册，仅管理员命令增删；登录支持邮箱验证码与 GitHub PAT 两种验证方式；删号即时失效。证据：server/test-run.log（13 项全过）。",
+  "note": "v5 变更（2026-12-13）：账号改为白名单制——无注册，仅管理员命令增删；登录支持邮箱验证码与 GitHub PAT 两种验证方式；删号即时失效。证据：server/test-run.log（13 项全过）。 | v6（2026-12-13）：M2 实现轮。新增战斗/装备/UI/插件宿主代码，新增假设 H3（护甲口径冲突：GDD 8.1 的 armor 减伤乘数与 cb-reference 护甲池吸收率若叠加会双重减伤，落地采用护甲池模型，LegacyDamage 仅保留对照）。引用覆盖率 11/26=42%。证据：tests/combat-math ALL PASS；契约层 Pz.Api 与验证插件 dotnet build 0 错；语法 26 文件 0 错。",
   "items": [
     {
       "id": "MECH-001",

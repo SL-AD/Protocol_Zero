@@ -1,7 +1,7 @@
 {
   "name": "Pz.Game",
   "rootNamespace": "Pz.Game",
-  "references": [],
+  "references": ["Pz.Api"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

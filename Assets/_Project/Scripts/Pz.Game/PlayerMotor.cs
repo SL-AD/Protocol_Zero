@@ -15,6 +15,8 @@ namespace Pz.Game
 
         private CharacterController _cc;
         private Transform _cam;
+        private EquipmentHolder _equipment;
+        private WeaponController _weapon;
         private float _pitch;
         private float _verticalVelocity;
 
@@ -23,6 +25,8 @@ namespace Pz.Game
             _cc = GetComponent<CharacterController>();
             var cam = GetComponentInChildren<Camera>();
             _cam = cam != null ? cam.transform : null;
+            _equipment = GetComponent<EquipmentHolder>();
+            _weapon = cam != null ? cam.GetComponent<WeaponController>() : null;
         }
 
         private void Start()
@@ -44,7 +48,9 @@ namespace Pz.Game
             var my = Input.GetAxis("Mouse Y") * lookSensitivity;
 
             transform.Rotate(0f, mx, 0f, Space.Self);
-            _pitch = Mathf.Clamp(_pitch - my, -85f, 85f);
+            // 武器后坐力向上抬枪：叠加到 pitch，随后由 WeaponController 衰减
+            var recoil = _weapon != null ? _weapon.RecoilPitch() : 0f;
+            _pitch = Mathf.Clamp(_pitch - my + recoil * 0.35f, -85f, 85f);
             _cam.localEulerAngles = new Vector3(_pitch, 0f, 0f);
         }
 
@@ -55,7 +61,16 @@ namespace Pz.Game
             var dir = transform.right * h + transform.forward * v;
             if (dir.sqrMagnitude > 1f) dir.Normalize();
 
-            var speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : walkSpeed;
+            // 有装备组件时用负重公式算速度（空手≈walkSpeed，冲刺另加 50%）；否则退回 M1 固定值
+            float speed;
+            if (_equipment != null)
+            {
+                speed = _equipment.MoveSpeed * (Input.GetKey(KeyCode.LeftShift) ? 1.5f : 1f);
+            }
+            else
+            {
+                speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : walkSpeed;
+            }
 
             if (_cc.isGrounded)
             {

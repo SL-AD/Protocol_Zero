@@ -35,6 +35,10 @@ server/pz-store-*.tar.gz
 # .NET PoC
 poc/**/bin/
 poc/**/obj/
+
+# 离线验算测试构建产物
+tests/**/bin/
+tests/**/obj/
 # 插件 dll 由源码编译得到，不留二进制
 poc/plugins/**/*.dll
 
