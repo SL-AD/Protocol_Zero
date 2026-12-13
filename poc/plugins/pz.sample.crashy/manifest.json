@@ -1,0 +1,10 @@
+{
+  "id": "pz.sample.crashy",
+  "name": "示例：故障插件",
+  "version": "0.1.0",
+  "author": "PZ Team",
+  "description": "在事件回调中抛异常，用于验证宿主隔离能力。",
+  "entry": "Pz.Plugin.Crashy.dll",
+  "capabilities": ["ReadWorld"],
+  "dependencies": []
+}

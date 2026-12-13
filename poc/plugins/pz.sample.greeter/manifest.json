@@ -1,0 +1,10 @@
+{
+  "id": "pz.sample.greeter",
+  "name": "示例：出生播报",
+  "version": "0.1.0",
+  "author": "PZ Team",
+  "description": "演示订阅出生事件并广播；故意越权以验证能力门控。",
+  "entry": "Pz.Plugin.Sample.dll",
+  "capabilities": ["ReadWorld", "SendChat"],
+  "dependencies": []
+}

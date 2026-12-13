@@ -1,0 +1,64 @@
+== PZ 白名单账号服务 / 端到端冒烟 ==
+目标: http://127.0.0.1:8787
+测试邮箱: player1797174373@example.com   GitHub: octo1797174373
+
+-- 1. 健康检查（应 0 个账号） --
+  [PASS] healthz (HTTP 200)
+{"ok":true,"storage":"local","dir":"/workspace/protocol-zero/server/.store","accounts":0,"time":1797174373}
+
+-- 2. 未授权邮箱请求验证码 -> 403 --
+  [PASS] 未授权邮箱拒绝 (HTTP 403)
+{"detail":"该邮箱未授权，请联系管理员添加"}
+
+-- 3. 服务端命令加白名单 --
+已添加 [email] player1797174373@example.com  id=a_cb245fca6015
+已添加 [github] octo1797174373  id=a_f11292885ca2
+  当前白名单：
+白名单 v3（/workspace/protocol-zero/server/.store），共 2 个账号：
+  [email ] player1797174373@example.com     冲哥
+  [github] octo1797174373                   冲哥 GitHub
+
+-- 4. 加白后请求验证码 -> 200 --
+  [PASS] 已授权邮箱发码 (HTTP 200)
+{"ok":true,"expiresIn":300,"resendAfter":60}
+
+-- 5. 60 秒内重发 -> 429 --
+  [PASS] 重发限流 (HTTP 429)
+{"detail":"请 59 秒后再试"}
+
+-- 6. 错误验证码 -> 401 --
+  [PASS] 错误码拒绝 (HTTP 401)
+{"detail":"验证码错误（剩余 4 次）"}
+
+-- 7. 正确验证码换票 --
+  日志取到验证码: 815969
+  [PASS] 邮箱换票 (HTTP 200)
+  account=a_cb245fca6015
+
+-- 8. 未带票据读数据 -> 401 --
+  [PASS] 未授权读取 (HTTP 401)
+
+-- 9. 写 / 读 profile --
+  [PASS] 写入 profile (HTTP 200)
+  [PASS] 读取 profile (HTTP 200)
+  [PASS] 数据一致 cardLevel=2
+
+-- 10. 未授权的 GitHub 账号 -> 403 --
+  [PASS] 未授权 GitHub 拒绝 (HTTP 403)
+{"detail":"GitHub 账号 stranger 未授权，请联系管理员添加"}
+
+-- 11. 已授权的 GitHub 账号 -> 200 --
+  [PASS] GitHub 换票 (HTTP 200)
+  account=octo1797174373
+
+-- 12. 移除邮箱账号，旧票据应立刻 403 --
+已移除 [email] player1797174373@example.com（现有票据将在下次请求时失效）
+  [PASS] 删号后旧票据失效 (HTTP 403)
+{"detail":"账号已被移除"}
+
+-- 13. 被删邮箱再请求验证码 -> 403 --
+  [PASS] 删号后拒绝发码 (HTTP 403)
+
+==================================
+结果: PASS=13 FAIL=0
+结论: 全部通过

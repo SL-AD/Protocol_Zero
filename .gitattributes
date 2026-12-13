@@ -1,0 +1,41 @@
+# Unity 工程的换行与合并策略
+# 文档：https://docs.unity3d.com/Manual/VersionControlIntegration.html
+
+* text=auto
+
+# 代码与配置：强制 LF，避免 Windows/macOS 互相改行尾产生整文件 diff
+*.cs     text eol=lf
+*.sh     text eol=lf
+*.py     text eol=lf
+*.md     text eol=lf
+*.json   text eol=lf
+*.asmdef text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+
+# 场景/预制体是 YAML，可文本 diff；若配了 UnityYAMLMerge 可解开下面几行
+# git config merge.unityyamlmerge.name "Unity SmartMerge"
+# git config merge.unityyamlmerge.driver '"/path/to/UnityYAMLMerge" merge -p %O %A %B %A'
+# *.unity      merge=unityyamlmerge eol=lf
+# *.prefab     merge=unityyamlmerge eol=lf
+# *.asset      merge=unityyamlmerge eol=lf
+# *.mat        merge=unityyamlmerge eol=lf
+# *.controller merge=unityyamlmerge eol=lf
+
+# 二进制：禁止 diff 与行尾转换，否则文件会被改坏
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.psd  binary
+*.tga  binary
+*.exr  binary
+*.fbx  binary
+*.obj  binary
+*.blend binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.dll  binary
+*.so   binary
+*.bundle binary
+*.unitypackage binary

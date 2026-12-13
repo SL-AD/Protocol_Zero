@@ -1,0 +1,25 @@
+== 封锁区 · 零号协议 / 插件宿主冒烟测试 ==
+插件目录: plugins
+
+  [pz.sample.crashy][INFO ] 已加载，将在玩家 #2 出生时抛异常
+  [pz.sample.greeter][INFO ] 已加载 v0.1.0，能力=PluginContext
+  [pz.sample.greeter][WARN ] 越权调用被拒绝（预期行为）: ModifyHealth
+  [pz.sample.greeter][WARN ] 越权开门被拒绝（预期行为）: ControlDoors
+-- 已加载插件 2 个 --
+  pz.sample.crashy v0.1.0 能力=ReadWorld
+  pz.sample.greeter v0.1.0 能力=ReadWorld, SendChat
+
+-- 派发回合事件 --
+  [pz.sample.greeter][INFO ] 观察到出生: #1 D-9341 阵营=ClassD HP=100
+  [pz.sample.greeter][INFO ] 观察到出生: #2 Dr.Kestrel 阵营=Scientist HP=100
+  [pz.sample.greeter][INFO ] 观察到出生: #3 MTF-07 阵营=Mtf HP=120
+  [pz.sample.greeter][INFO ] 观察到出生: #4 E-01 阵营=Anomaly HP=2500
+
+-- 卸载与回收 --
+  [pz.sample.greeter][INFO ] 已卸载，订阅已释放
+  卸载后仍存活的插件上下文: 0
+
+-- 诊断 --
+  [事件异常] player.spawned :: InvalidOperationException: 故意在回调里抛异常
+
+[结果] PASS：插件加载、能力门控、事件隔离、卸载回收均按预期工作

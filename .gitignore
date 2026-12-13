@@ -1,0 +1,43 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+[Uu]ser[Ss]ettings/
+.consulo/
+
+# Unity 在工程根生成的 IDE 工程文件（poc/ 里的 csproj 要保留，所以只忽略根目录）
+/*.csproj
+/*.sln
+/*.unityproj
+/*.user
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.swp
+
+# 服务端运行时产物：账号与玩家数据一律不入库
+server/.store/
+server/run.log
+server/pz-store-*.tar.gz
+
+# .NET PoC
+poc/**/bin/
+poc/**/obj/
+# 插件 dll 由源码编译得到，不留二进制
+poc/plugins/**/*.dll
+
+# 系统
+.DS_Store
+Thumbs.db

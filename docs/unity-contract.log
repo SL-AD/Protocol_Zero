@@ -1,0 +1,7 @@
+[PASS] EmailCodeRequest 结构被接受
+[PASS] AuthResponse{ok,token,expiresIn,account{id,type,value}} 字段齐全
+[PASS] 首次登录 exists=false, data={}（Unity 端不会误用空档案）
+[PASS] ProfilePutRequest{data:{...}} 被接受
+[PASS] 8 字段回读一致（long 未被转成浮点/字符串）
+[PASS] ErrorResponse.detail 是字符串（JsonUtility 可解析）
+PASS=6 FAIL=0
