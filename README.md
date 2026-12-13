@@ -15,7 +15,7 @@ Unity 2021.3.17f1c1 上的多人非对称对抗游戏复刻工程。
 | `docs/plugin-ecosystem.md` | 插件生态设计（能力令牌 / 事件总线 / 隔离加载） | 已设计 |
 | `docs/cb-reference.md` | SCP:CB 仿制基准：地图对照、装备表、三条公式、合规红线 | 已生效 |
 | `docs/auth-and-data.md` | 账号方案 + Unity 接入时序 / 错误码对照 / 已知限制 | 已验证（13 + 6 项测试） |
-| `docs/repo-setup.md` | 源码仓库：提交/忽略清单、推送命令、LFS 时机、场景冲突处理 | 可执行 |
+| `docs/repo-setup.md` | 源码仓库：提交/忽略清单、推送命令、LFS 时机、场景冲突处理 | **已推送** SL-AD/Protocol_Zero @ 1f05b63 |
 | `server/` | 账号服务（FastAPI 单文件，**本地 `.store` 存储**）+ 两套测试 | 13 + 6 项通过 |
 | `docs/M1-施工说明.md` | **10 分钟接入**：建工程 → 起服务 → 拷 Assets → 一键安装 → 12 条验收 | 可执行 |
 | `docs/poc-run.log` | 插件宿主冒烟测试原始日志 | 通过 |

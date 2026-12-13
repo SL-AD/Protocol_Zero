@@ -44,6 +44,12 @@
 
 ## 4. 推到 GitHub
 
+> **已完成（2026-12-13）**：仓库 `https://github.com/SL-AD/Protocol_Zero`（当前 **public**），首提交 `1f05b63` 已推送并验证。远端根目录 7 项（`.gitattributes` / `.gitignore` / `Assets` / `README.md` / `docs` / `poc` / `server`），与本地一致，工作区干净。
+>
+> 推送踩坑记录：fine-grained PAT 默认只给 Metadata: read，`git push` 与 API 写均返回 403 `Resource not accessible by personal access token`。把该 token 的 **Contents 权限改为 Read and write** 后恢复。token 走临时 `url.insteadOf` 注入，**未写入 `.git/config`**（`git remote -v` 显示的是干净 URL）。
+>
+> 建议后续把仓库改为 Private（Settings → Danger Zone → Change visibility）。
+
 **方式 A：网页建仓 + 命令行**
 
 网页 New repository → 名称 `protocol-zero` → Private → **不要**勾 README（本地已有提交）→ Create。然后：
